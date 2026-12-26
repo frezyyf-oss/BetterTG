@@ -153,6 +153,16 @@ UISearchResultsUpdating, UISearchControllerDelegate {
                     },
                 ],
             ),
+            SettingsSection(
+                header: L10n.betterTG("BetterTGSettings.EpicGiftChat"),
+                footer: L10n.betterTG("BetterTGSettings.EpicGiftFakeMessagesInfo"),
+                rows: [
+                    toggle("BetterTGSettings.EpicGiftFakeMessages", isOn: settings.epicGiftFakeMessages) { enabled in
+                        EpicGiftFakeMessages.shared.setEnabled(enabled)
+                        settings.epicGiftFakeMessages = enabled
+                    },
+                ],
+            ),
         ]
     }
 

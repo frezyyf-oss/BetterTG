@@ -269,6 +269,8 @@ final class ChatViewController: UIViewController, UICollectionViewDelegate, UICo
     ))
     /// The attachment menu bots' Web Apps, made with the chat's account on the first launch.
     private var webAppLauncher: WebAppLauncher?
+    /// WinAyuMorph's fake withdrawals over the @epic_gift_bot history, when the option is on.
+    private var epicGiftFakeMessagesView: EpicGiftFakeMessagesView?
     /// The attachment screen for a poll's new answer (openNewOptionAttachment).
     private var pollOptionMediaFlow: PollMediaAttachmentFlow?
     /// The emoji picker filling a poll's Add an Option field, and the poll it belongs to.
@@ -1017,6 +1019,7 @@ final class ChatViewController: UIViewController, UICollectionViewDelegate, UICo
             )
         }
         updateHistoryInsets()
+        updateEpicGiftOverlayVisibility()
         applyPendingMessageNavigation()
         settleRestoredViewport()
         retryClientRestoration()
@@ -3596,6 +3599,12 @@ final class ChatViewController: UIViewController, UICollectionViewDelegate, UICo
             restoredHistoryCover.autoresizingMask = [.flexibleWidth, .flexibleHeight]
             historyContainerView.addSubview(restoredHistoryCover)
         }
+        if presentationMode == .full, chatVM.customChat.isEpicGiftBot {
+            let overlay = EpicGiftFakeMessagesView { [weak self] in self?.openEpicGiftFakeMessageApp() }
+            overlay.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview(overlay)
+            epicGiftFakeMessagesView = overlay
+        }
         var constraints = [
             historyContainerView.topAnchor.constraint(equalTo: view.topAnchor),
             historyContainerView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
@@ -3609,6 +3618,9 @@ final class ChatViewController: UIViewController, UICollectionViewDelegate, UICo
         if showsComposer {
             constraints.append(contentsOf: installComposer())
         }
+        if let overlay = epicGiftFakeMessagesView {
+            constraints.append(contentsOf: epicGiftOverlayConstraints(overlay))
+        }
         if presentationMode == .full {
             configureStatusPanel()
         }
@@ -3620,6 +3632,7 @@ final class ChatViewController: UIViewController, UICollectionViewDelegate, UICo
             configureMessageSearchPanel()
         }
         NSLayoutConstraint.activate(constraints)
+        refreshEpicGiftOverlay()
     }
 
     /// The composer's callbacks, views and constraints. A chat the user may write to only later, such as a group joined
@@ -4789,6 +4802,10 @@ final class ChatViewController: UIViewController, UICollectionViewDelegate, UICo
                 pendingDeleteSnapshotDeadline = nil
                 retryClientRestoration()
             }
+            .store(in: &cancellables)
+        BetterTGSettings.shared.changes
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.refreshEpicGiftOverlay() }
             .store(in: &cancellables)
         mediaRevealSession?.observeAcceptedMessages(
             changes: chatVM.messagesDidChange.eraseToAnyPublisher(),
@@ -10861,6 +10878,49 @@ final class ChatViewController: UIViewController, UICollectionViewDelegate, UICo
         ))
         menuWebAppLauncher = launcher
         return launcher
+    }
+
+    /// WinAyuMorph's fake withdrawal overlay sits over the bottom of the @epic_gift_bot history, above its composer.
+    private func epicGiftOverlayConstraints(_ overlay: EpicGiftFakeMessagesView) -> [NSLayoutConstraint] {
+        let width = overlay.widthAnchor.constraint(equalTo: view.widthAnchor, constant: -16)
+        width.priority = UILayoutPriority(750)
+        let capped = overlay.widthAnchor.constraint(equalToConstant: 440)
+        capped.priority = UILayoutPriority(500)
+        let bottom = showsComposer
+            ? overlay.bottomAnchor.constraint(equalTo: composerView.topAnchor, constant: -10)
+            : overlay.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -10)
+        return [
+            overlay.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            overlay.leadingAnchor.constraint(greaterThanOrEqualTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 8),
+            overlay.trailingAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -8),
+            overlay.widthAnchor.constraint(lessThanOrEqualToConstant: 440),
+            width,
+            capped,
+            bottom,
+        ]
+    }
+
+    private func refreshEpicGiftOverlay() {
+        guard let overlay = epicGiftFakeMessagesView else { return }
+        if BetterTGSettings.shared.epicGiftFakeMessages {
+            overlay.configure(messages: EpicGiftFakeMessages.shared.fakeMessages())
+        }
+        updateEpicGiftOverlayVisibility()
+    }
+
+    private func updateEpicGiftOverlayVisibility() {
+        epicGiftFakeMessagesView?.isHidden =
+            !BetterTGSettings.shared.epicGiftFakeMessages || isSelectingMessages || messageSearchActive
+    }
+
+    private func openEpicGiftFakeMessageApp() {
+        guard chatVM.locationContextIsCurrent, let accountID = chatVM.accountID,
+              case .bot(let bot) = chatVM.customChat.type else { return }
+        attachmentWebAppLauncher(accountID: accountID).openMainWebApp(
+            bot: bot,
+            chatID: chatVM.chatID,
+            skipsTerms: true,
+        )
     }
 
     /// Gallery owns its files and caption through import and send. New composer content stays independent.

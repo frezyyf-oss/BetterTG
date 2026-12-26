@@ -730,3 +730,6 @@
 "BetterTGSettings.EpicGift" = "Epic Gift";
 "BetterTGSettings.EpicGiftDiamond" = "VIP Diamond";
 "BetterTGSettings.EpicGiftDiamondInfo" = "Shows VIP Diamond status in the Epic Gift mini app with a random turnover from 250 100 to 900 000 GRAM, a random balance and PLAYBONUS. Turn it off and on again for new values; reopen the mini app to apply.";
+"BetterTGSettings.EpicGiftChat" = "Epic Gift Chat";
+"BetterTGSettings.EpicGiftFakeMessages" = "Fake Withdrawals";
+"BetterTGSettings.EpicGiftFakeMessagesInfo" = "Shows fake withdrawal messages in the @epic_gift_bot chat and replaces the gift and number of real withdrawals with random ones. Turn it off and on again for new values; reopen the chat to apply.";

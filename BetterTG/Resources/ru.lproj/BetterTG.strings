@@ -730,3 +730,6 @@
 "BetterTGSettings.EpicGift" = "Epic Gift";
 "BetterTGSettings.EpicGiftDiamond" = "VIP Diamond";
 "BetterTGSettings.EpicGiftDiamondInfo" = "Показывает статус VIP Diamond в мини-приложении Epic Gift со случайным оборотом от 250 100 до 900 000 GRAM, случайным балансом и PLAYBONUS. Выключи и включи снова, чтобы получить новые значения; заново открой мини-приложение, чтобы применить.";
+"BetterTGSettings.EpicGiftChat" = "Чат Epic Gift";
+"BetterTGSettings.EpicGiftFakeMessages" = "Фейковые выводы";
+"BetterTGSettings.EpicGiftFakeMessagesInfo" = "Показывает фейковые сообщения о выводе в чате @epic_gift_bot и заменяет подарок и номер в настоящих выводах на случайные. Выключи и включи снова, чтобы получить новые значения; заново открой чат, чтобы применить.";

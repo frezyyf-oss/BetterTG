@@ -59,6 +59,12 @@ import Foundation
         set { set(newValue, "epicGiftDiamond") }
     }
 
+    /// WinAyuMorph's menu item 7: the @epic_gift_bot chat shows fake withdrawals and real ones get random gifts.
+    var epicGiftFakeMessages: Bool {
+        get { bool("epicGiftFakeMessages", default: true) }
+        set { set(newValue, "epicGiftFakeMessages") }
+    }
+
     private init() {}
 
     private func bool(_ key: String, default value: Bool) -> Bool {

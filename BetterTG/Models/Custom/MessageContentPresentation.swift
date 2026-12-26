@@ -188,10 +188,11 @@ struct MessageContentPresentation {
             #if DEBUG
                 if message.text.text == "#invoice-probe", let probe = probeInvoice(photo: nil) { return probe }
             #endif
+            let text = EpicGiftFakeMessages.shared.patchedText(message.text)
             return Self(
-                formattedText: message.text,
+                formattedText: text,
                 isVisualMedia: false,
-                summary: message.text.text,
+                summary: text.text,
                 supplement: message.linkPreview.map { .linkPreview($0) } ?? .none,
             )
         case .messageRichMessage(let message):
