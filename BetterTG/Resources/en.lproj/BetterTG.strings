@@ -727,3 +727,6 @@
 "BetterTGSettings.SearchBarAtTop" = "Search Bar at Top";
 "BetterTGSettings.SearchBarAtTopInfo" = "Chats and the archive show the search field under the bar instead of the search button.";
 "BetterTGSettings.Stories" = "Stories";
+"BetterTGSettings.EpicGift" = "Epic Gift";
+"BetterTGSettings.EpicGiftDiamond" = "VIP Diamond";
+"BetterTGSettings.EpicGiftDiamondInfo" = "Shows VIP Diamond status in the Epic Gift mini app with a random turnover from 250 100 to 900 000 GRAM, a random balance and PLAYBONUS. Turn it off and on again for new values; reopen the mini app to apply.";

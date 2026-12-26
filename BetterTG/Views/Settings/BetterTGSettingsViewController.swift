@@ -144,6 +144,15 @@ UISearchResultsUpdating, UISearchControllerDelegate {
                     },
                 ],
             ),
+            SettingsSection(
+                header: L10n.betterTG("BetterTGSettings.EpicGift"),
+                footer: L10n.betterTG("BetterTGSettings.EpicGiftDiamondInfo"),
+                rows: [
+                    toggle("BetterTGSettings.EpicGiftDiamond", isOn: settings.epicGiftDiamond) { enabled in
+                        EpicGiftPatch.setEnabled(enabled)
+                    },
+                ],
+            ),
         ]
     }
 

@@ -727,3 +727,6 @@
 "BetterTGSettings.SearchBarAtTop" = "Поле поиска сверху";
 "BetterTGSettings.SearchBarAtTopInfo" = "В чатах и архиве поле поиска стоит под панелью вместо кнопки поиска.";
 "BetterTGSettings.Stories" = "Истории";
+"BetterTGSettings.EpicGift" = "Epic Gift";
+"BetterTGSettings.EpicGiftDiamond" = "VIP Diamond";
+"BetterTGSettings.EpicGiftDiamondInfo" = "Показывает статус VIP Diamond в мини-приложении Epic Gift со случайным оборотом от 250 100 до 900 000 GRAM, случайным балансом и PLAYBONUS. Выключи и включи снова, чтобы получить новые значения; заново открой мини-приложение, чтобы применить.";

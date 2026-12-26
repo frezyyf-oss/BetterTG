@@ -242,6 +242,13 @@ UISheetPresentationControllerDelegate, UIAdaptivePresentationControllerDelegate 
             injectionTime: .atDocumentStart,
             forMainFrameOnly: true,
         ))
+        if let epicGiftScript = EpicGiftPatch.userScript(for: launch) {
+            content.addUserScript(WKUserScript(
+                source: epicGiftScript,
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: false,
+            ))
+        }
         configuration.userContentController = content
         webView = WKWebView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = self

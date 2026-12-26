@@ -52,6 +52,13 @@ import Foundation
         set { set(newValue, "hideStories") }
     }
 
+    /// WinAyuMorph's menu item 5: the Epic Gift mini app shows VIP Diamond with a random turnover, balance and
+    /// PLAYBONUS.
+    var epicGiftDiamond: Bool {
+        get { bool("epicGiftDiamond", default: true) }
+        set { set(newValue, "epicGiftDiamond") }
+    }
+
     private init() {}
 
     private func bool(_ key: String, default value: Bool) -> Bool {
