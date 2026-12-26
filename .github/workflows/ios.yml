@@ -1,0 +1,65 @@
+name: iOS
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: Runner label with Xcode 27.2
+        default: macos-latest
+        type: string
+  push:
+    branches: [main]
+    paths:
+      - 'BetterTG/**'
+      - 'BetterTGNotificationService/**'
+      - 'Packages/**'
+      - 'Configuration/**'
+      - 'project.yml'
+      - 'script/**'
+      - 'build.sh'
+      - 'setup.sh'
+      - '.github/workflows/ios.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install build tools
+        run: brew install xcodegen swiftformat
+
+      - name: Configure Telegram API
+        env:
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+        run: |
+          API_ID="${TELEGRAM_API_ID:-1}"
+          API_HASH="${TELEGRAM_API_HASH:-00000000000000000000000000000000}"
+          ./setup.sh --api-id "$API_ID" --api-hash "$API_HASH"
+
+      - name: Select Xcode and simulator
+        run: |
+          XCODE_PATH="/Applications/Xcode-27.2.0.app"
+          if [ ! -d "$XCODE_PATH" ]; then
+            XCODE_PATH="$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)"
+          fi
+          SIMULATOR="$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          names = [d["name"] for runtime in sorted(devices) for d in devices[runtime] if d.get("isAvailable") and "iPhone" in d["name"]]
+          if not names:
+              raise SystemExit("no available iPhone simulator")
+          print("iPhone 17 Pro" if "iPhone 17 Pro" in names else names[0])
+          ')"
+          echo "XCODE_PATH=$XCODE_PATH" >> "$GITHUB_ENV"
+          echo "SIMULATOR=$SIMULATOR" >> "$GITHUB_ENV"
+          xcodebuild -version
+          echo "Simulator: $SIMULATOR"
+
+      - name: Build
+        run: ./build.sh build --no-code-signing --xcode "$XCODE_PATH" --simulator "$SIMULATOR"
