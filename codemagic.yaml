@@ -1,0 +1,31 @@
+workflows:
+  ios-unsigned:
+    name: iOS unsigned IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: latest
+      vars:
+        TELEGRAM_API_ID: "35601237"
+        TELEGRAM_API_HASH: "0d24eba11e553ce1039e9aced375c998d"
+    scripts:
+      - name: Install build tools
+        script: |
+          brew install xcodegen swiftformat jq
+      - name: Configure Telegram API
+        script: |
+          ./setup.sh --api-id "$TELEGRAM_API_ID" --api-hash "$TELEGRAM_API_HASH"
+      - name: Build unsigned IPA
+        script: |
+          set -euo pipefail
+          XCODE_PATH="$(xcode-select -p)"
+          ./build.sh archive --no-code-signing \
+            --xcode "$XCODE_PATH" \
+            --archive-path .build/archives/BetterTG.xcarchive \
+            --build-number "${BUILD_NUMBER:-1}" \
+            --minimum-free-disk-gb 0
+          mkdir -p .build/ipa/Payload
+          cp -R .build/archives/BetterTG.xcarchive/Products/Applications/BetterTG.app .build/ipa/Payload/
+          (cd .build/ipa && zip -qry ../BetterTG-unsigned.ipa Payload)
+    artifacts:
+      - .build/BetterTG-unsigned.ipa
