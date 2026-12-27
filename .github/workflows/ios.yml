@@ -72,3 +72,18 @@ jobs:
 
       - name: Build
         run: ./build.sh build --no-code-signing --xcode "$XCODE_PATH" --simulator "$SIMULATOR"
+
+      - name: Build unsigned IPA
+        run: |
+          ./build.sh archive --no-code-signing --xcode "$XCODE_PATH" \
+            --archive-path .build/archives/BetterTG.xcarchive \
+            --build-number "${GITHUB_RUN_NUMBER:-1}"
+          mkdir -p .build/ipa/Payload
+          cp -R .build/archives/BetterTG.xcarchive/Products/Applications/BetterTG.app .build/ipa/Payload/
+          (cd .build/ipa && zip -qry ../BetterTG-unsigned.ipa Payload)
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: BetterTG-unsigned-ipa
+          path: .build/BetterTG-unsigned.ipa

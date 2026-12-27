@@ -381,8 +381,8 @@ validate_configuration() {
       echo "error: archive requires --archive-path" >&2
       exit 2
     fi
-    if [[ "$USE_DEVICE" == "1" || -n "$SIMULATOR_ID" || "$CODE_SIGNING_ALLOWED" == "NO" ]]; then
-      echo "error: archive builds for any iPhone and signs; drop --device, --simulator-id and --no-code-signing" >&2
+    if [[ "$USE_DEVICE" == "1" || -n "$SIMULATOR_ID" ]]; then
+      echo "error: archive builds for any iPhone; drop --device and --simulator-id" >&2
       exit 2
     fi
     if [[ -n "$BUILD_NUMBER" && ! "$BUILD_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
@@ -1129,7 +1129,10 @@ if [[ "$SKIP_BUILD" == "0" ]]; then
   xcodebuild_action="build"
   if [[ "$ACTION" == "archive" ]]; then
     xcodebuild_action="archive"
-    xcodebuild_args+=(-allowProvisioningUpdates -archivePath "$ARCHIVE_PATH")
+    xcodebuild_args+=(-archivePath "$ARCHIVE_PATH")
+    if [[ "$CODE_SIGNING_ALLOWED" == "YES" ]]; then
+      xcodebuild_args+=(-allowProvisioningUpdates)
+    fi
     if [[ -n "$AUTHENTICATION_KEY_PATH" ]]; then
       xcodebuild_args+=(
         -authenticationKeyPath "$AUTHENTICATION_KEY_PATH"
