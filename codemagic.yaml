@@ -6,8 +6,8 @@ workflows:
     environment:
       xcode: latest
       vars:
-        TELEGRAM_API_ID: "35601237"
-        TELEGRAM_API_HASH: "0d24eba11e553ce1039eaced375c998d"
+        TELEGRAM_API_ID: "2040"
+        TELEGRAM_API_HASH: "b18441a1ff607e10a989891a5462e627"
     scripts:
       - name: Install build tools
         script: |
