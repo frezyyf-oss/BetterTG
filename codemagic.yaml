@@ -15,6 +15,9 @@ workflows:
       - name: Configure Telegram API
         script: |
           ./setup.sh --api-id "$TELEGRAM_API_ID" --api-hash "$TELEGRAM_API_HASH"
+          test -s BetterTG/Secret/Secret.swift
+          grep -q "public struct Secret" BetterTG/Secret/Secret.swift
+          echo "Secret.swift verified"
       - name: Build unsigned IPA
         script: |
           set -euo pipefail
