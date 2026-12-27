@@ -33,13 +33,13 @@ import UIKit
         fatalError("init(coder:) has not been implemented")
     }
 
-    func configure(messages: [EpicGiftFakeMessage]) {
+    func configure(messages: [EpicGiftFakeMessage], language: EpicGiftMessageLanguage) {
         for view in stack.arrangedSubviews {
             stack.removeArrangedSubview(view)
             view.removeFromSuperview()
         }
         for message in messages {
-            let row = EpicGiftFakeMessageRowView(message: message, onOpenApp: onOpenApp)
+            let row = EpicGiftFakeMessageRowView(message: message, language: language, onOpenApp: onOpenApp)
             row.translatesAutoresizingMaskIntoConstraints = false
             stack.addArrangedSubview(row)
             row.widthAnchor.constraint(equalTo: widthAnchor, multiplier: 0.8).isActive = true
@@ -66,7 +66,7 @@ import UIKit
     private let keyboard = MessageInlineKeyboardView()
     private let onOpenApp: () -> Void
 
-    init(message: EpicGiftFakeMessage, onOpenApp: @escaping () -> Void) {
+    init(message: EpicGiftFakeMessage, language: EpicGiftMessageLanguage, onOpenApp: @escaping () -> Void) {
         self.onOpenApp = onOpenApp
         super.init(frame: .zero)
         bubbleView.translatesAutoresizingMaskIntoConstraints = false
@@ -77,8 +77,7 @@ import UIKit
         bubbleView.insertSubview(bubbleBackground, at: 0)
 
         let textLabel = UILabel()
-        textLabel.text = "🎉 \(message.gift) #\(message.number) успешно выведен.\n\n"
-            + "Теперь подарок доступен в твоём профиле. ✨"
+        textLabel.text = "🎉 \(message.gift) #\(message.number) \(language.withdrawn)\n\n\(language.profileNote)"
         textLabel.font = .systemFont(ofSize: 17)
         textLabel.textColor = .label
         textLabel.numberOfLines = 0
@@ -109,7 +108,7 @@ import UIKit
         ])
 
         let button = InlineKeyboardButton(
-            text: "🚀 Открыть приложение",
+            text: language.openAppButton,
             iconCustomEmojiId: 0,
             style: .buttonStyleDefault,
             type: .inlineKeyboardButtonTypeWebApp(TDNativeInlineKeyboardButtonTypeWebApp(

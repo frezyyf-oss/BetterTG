@@ -161,9 +161,32 @@ UISearchResultsUpdating, UISearchControllerDelegate {
                         EpicGiftFakeMessages.shared.setEnabled(enabled)
                         settings.epicGiftFakeMessages = enabled
                     },
+                    SettingsRow(
+                        title: L10n.betterTG("BetterTGSettings.EpicGiftLanguage"),
+                        detail: EpicGiftFakeMessages.shared.language.title,
+                        accessory: .disclosure,
+                        action: { [weak self] in self?.chooseEpicGiftLanguage() },
+                    ),
                 ],
             ),
         ]
+    }
+
+    private func chooseEpicGiftLanguage() {
+        let alert = UIAlertController(
+            title: L10n.betterTG("BetterTGSettings.EpicGiftLanguage"),
+            message: nil,
+            preferredStyle: .alert,
+        )
+        for language in EpicGiftMessageLanguage.allCases {
+            alert.addAction(UIAlertAction(title: language.title, style: .default) { [weak self] _ in
+                EpicGiftFakeMessages.shared.setLanguage(language)
+                BetterTGSettings.shared.epicGiftFakeMessagesLanguage = language.rawValue
+                self?.reload()
+            })
+        }
+        alert.addAction(UIAlertAction(title: L10n.telegram("Common.Cancel"), style: .cancel))
+        present(alert, animated: true)
     }
 
     private func toggle(

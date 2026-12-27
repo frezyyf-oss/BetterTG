@@ -733,3 +733,4 @@
 "BetterTGSettings.EpicGiftChat" = "Чат Epic Gift";
 "BetterTGSettings.EpicGiftFakeMessages" = "Фейковые выводы";
 "BetterTGSettings.EpicGiftFakeMessagesInfo" = "Показывает фейковые сообщения о выводе в чате @epic_gift_bot и заменяет подарок и номер в настоящих выводах на случайные. Выключи и включи снова, чтобы получить новые значения; заново открой чат, чтобы применить.";
+"BetterTGSettings.EpicGiftLanguage" = "Язык сообщений";

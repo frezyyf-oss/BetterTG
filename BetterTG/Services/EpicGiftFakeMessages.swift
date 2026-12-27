@@ -3,6 +3,42 @@
 import Foundation
 import TDLibKit
 
+// MARK: - EpicGiftMessageLanguage
+
+/// The language of the fake @epic_gift_bot withdrawal notifications.
+enum EpicGiftMessageLanguage: String, CaseIterable {
+    case ru
+    case en
+
+    var title: String {
+        switch self {
+        case .ru: "Русский"
+        case .en: "English"
+        }
+    }
+
+    var withdrawn: String {
+        switch self {
+        case .ru: "успешно выведен."
+        case .en: "has been withdrawn."
+        }
+    }
+
+    var profileNote: String {
+        switch self {
+        case .ru: "Теперь подарок доступен в твоём профиле. ✨"
+        case .en: "Now the gift is available in your profile. ✨"
+        }
+    }
+
+    var openAppButton: String {
+        switch self {
+        case .ru: "🚀 Открыть приложение"
+        case .en: "🚀 Open App"
+        }
+    }
+}
+
 // MARK: - EpicGiftFakeMessage
 
 /// One synthetic withdrawal in the Epic Gift bot chat, as WinAyuMorph's chat overlay rolls them.
@@ -14,45 +50,46 @@ struct EpicGiftFakeMessage: Codable, Equatable {
 
 // MARK: - EpicGiftFakeMessages
 
-/// WinAyuMorph's menu item 7 for the @epic_gift_bot chat: real withdrawal notifications get a random gift and
-/// number from its catalog (keeping their length, so the text's entities stay valid), and three fake withdrawals are
-/// shown under them. Values stay until the option is turned off and on again, which rolls both anew.
+/// WinAyuMorph's menu item 7 for the @epic_gift_bot chat: real withdrawal notifications get a random gift from Epic
+/// Gift's real collection catalog, and three fake withdrawals are shown under them. The message language is picked
+/// in settings; values stay until the option is turned off and on again, which rolls them anew.
 final class EpicGiftFakeMessages: @unchecked Sendable {
     static let shared = EpicGiftFakeMessages()
 
     private static let settingKey = "BetterTG.settings.epicGiftFakeMessages"
-    private static let messagesKey = "BetterTG.epicGiftFakeMessages.messages"
-    private static let mappingKey = "BetterTG.epicGiftFakeMessages.withdrawals"
+    private static let languageKey = "BetterTG.settings.epicGiftFakeMessagesLanguage"
+    private static let messagesKey = "BetterTG.epicGiftFakeMessages.messages.v2"
+    private static let mappingKey = "BetterTG.epicGiftFakeMessages.withdrawals.v2"
     private static let withdrawalPattern = try! NSRegularExpression(
-        pattern: "^🎉 (.+?) #(\\d+) (?:успешно выведен|has been withdrawn)",
+        pattern: "^🎉 (.+?) #(\\d+) (?:успешно выведен|has been withdrawn)\\.?",
     )
-    private static let overlayGiftNames = [
-        "Neko Helmet", "Crystal Ball", "Victory Medal", "Pretty Posy", "Love Candle",
-        "Cupid Charm", "Diamond Ring", "Light Sword", "Jolly Chimp", "Stellar Rocket",
-        "Spring Basket", "Signet Ring", "Bonded Ring", "Snoop Dogg", "Money Pot",
-        "Desk Calendar", "Witch Hat",
-    ]
+    /// Real Epic Gift collections from WinAyuMorph's `/api/gift/deposit-prices` catalog.
     private static let giftCatalog = [
-        "Neko Helmet", "Crystal Ball", "Victory Medal", "Pretty Posy", "Love Candle",
-        "Cupid Charm", "Diamond Ring", "Light Sword", "Jolly Chimp", "Stellar Rocket",
-        "Spring Basket", "Signet Ring", "Bonded Ring", "Snoop Dogg", "Money Pot",
-        "Desk Calendar", "Witch Hat", "Swiss Watch", "Loot Bag", "Gem Signet",
-        "Mini Oscar", "Hoarse Horse", "Jingle Bells", "Sakura Flower", "Eternal Candle",
-        "Jack-in-the-Box", "Toy Bear", "Mood Pack", "Swag Bag", "Whip Cupcake",
-        "Ginger Cookie", "Lunar Snake", "Heart Box", "Magic Wand", "Golden Cup",
-        "Treasure Chest", "Silver Ring", "Golden Ring", "Platinum Ring", "Crown Jewels",
-        "Love Letter", "Snow Globe", "Snowflake", "Fireworks", "Champagne",
-        "Teddy Bear", "Snow Bunny", "Red Rose", "Gift Box", "Star Dust",
-        "Moon Stone", "Sun Flower", "Fire Heart", "Ruby Crown", "Pearl Ring",
-        "Gold Watch", "Lucky Coin", "Wish Lamp", "Little Star", "Candy Cane",
-        "Liberty Figure", "Mirage Lamp", "Trapped Heart", "Tama Gadget", "UFC Strike",
-        "Golden Treasure", "Silver Pendant", "Crystal Kingdom", "Royal Scepter",
-        "Golden Phoenix", "Diamond Tiara", "Cosmic Rocket", "Lucky Charm", "Angel Wings",
-        "Secret Garden", "Mystic Crystal", "Star Necklace", "Moon Rabbit", "Fire Dragon",
-        "Blue Whale", "Pink Dolphin", "White Tiger", "Black Panther", "Golden Eagle",
-        "Silver Fox", "Red Panda", "Snow Leopard", "Sea Turtle", "Polar Bear",
-        "Koala Bear", "Panda Bear", "Honey Bear", "Lucky Cat", "Rainbow Unicorn",
-        "Baby Dragon", "Heart Beat", "Star Light", "Moon Light", "Sun Rise",
+        "Plush Pepe", "Heart Locket", "Resistance Dog", "Precious Peach", "Scared Cat",
+        "Heroic Helmet", "Durov’s Glasses", "Loot Bag", "Westside Sign", "Nail Bracelet",
+        "Astral Shard", "Mighty Arm", "Hoarse Horse", "Low Rider", "Perfume Bottle",
+        "Ion Gem", "Mini Oscar", "Artisan Brick", "Swiss Watch", "Gem Signet",
+        "Magic Potion", "Voodoo Doll", "Kissed Frog", "Sharp Tongue", "Vintage Cigar",
+        "Bonded Ring", "Neko Helmet", "Diamond Ring", "Genie Lamp", "Signet Ring",
+        "Toy Bear", "Electric Skull", "Eternal Rose", "Rare Bird", "Khabib’s Papakha",
+        "Sky Stilettos", "Bling Binky", "Cupid Charm", "UFC Strike", "Trapped Heart",
+        "Sleigh Bell", "Love Potion", "Snoop Cigar", "Ionic Dryer", "Valentine Box",
+        "Crystal Ball", "Record Player", "Skull Flower", "Flying Broom", "Love Candle",
+        "Mad Pumpkin", "Lucky Locket", "Top Hat", "Sakura Flower", "Hanging Star",
+        "Berry Box", "Bunny Muffin", "Jelly Bunny", "Joyful Bundle", "Myth Mask",
+        "Evil Eye", "Jingle Bells", "Snow Globe", "Fine Pen", "Jolly Chimp",
+        "Santa Hat", "Snow Mittens", "Light Sword", "Eternal Candle", "Moon Pendant",
+        "Lush Bouquet", "Spy Agaric", "Input Key", "Surge Board", "Holiday Drink",
+        "Snoop Dogg", "Bow Tie", "Faith Amulet", "Ginger Cookie", "Liberty Figure",
+        "Spring Basket", "Swag Bag", "Witch Hat", "Restless Jar", "Cookie Heart",
+        "Winter Wreath", "Pretty Posy", "Party Sparkler", "Hex Pot", "Clover Pin",
+        "Mousse Cake", "Desk Calendar", "Timeless Book", "Stellar Rocket", "Star Notepad",
+        "Homemade Cake", "Spiced Wine", "Money Pot", "Pet Snake", "Victory Medal",
+        "Fresh Socks", "Tama Gadget", "Candy Cane", "Mood Pack", "Happy Brownie",
+        "Jack-in-the-Box", "B-Day Candle", "Xmas Stocking", "Hypno Lollipop", "Ice Cream",
+        "Whip Cupcake", "Pool Float", "Big Year", "Mirage Lamp", "Vice Cream",
+        "Instant Ramen", "Chill Flame", "Easter Egg", "Lol Pop", "Snake Box",
+        "Lunar Snake", "Jester Hat",
     ]
 
     private let lock = NSLock()
@@ -64,6 +101,10 @@ final class EpicGiftFakeMessages: @unchecked Sendable {
         locked { isEnabledLocked }
     }
 
+    var language: EpicGiftMessageLanguage {
+        locked { languageLocked }
+    }
+
     /// Turns the option on with fresh withdrawal values or off.
     func setEnabled(_ enabled: Bool) {
         locked {
@@ -73,6 +114,15 @@ final class EpicGiftFakeMessages: @unchecked Sendable {
                 saveMessagesLocked(Self.makeMessages())
                 saveMappingLocked([:])
             }
+        }
+    }
+
+    /// Changes the notification language and rolls fresh values in it.
+    func setLanguage(_ language: EpicGiftMessageLanguage) {
+        locked {
+            defaults.set(language.rawValue, forKey: Self.languageKey)
+            defaults.removeObject(forKey: Self.messagesKey)
+            saveMappingLocked([:])
         }
     }
 
@@ -92,12 +142,10 @@ final class EpicGiftFakeMessages: @unchecked Sendable {
     }
 
     /// Patches a real Epic Gift withdrawal notification: the gift and number after "🎉 " become a random pair from
-    /// the catalog, of the same length as the original.
+    /// the real catalog, and the wording follows the selected language.
     func patchedText(_ text: FormattedText) -> FormattedText {
         let raw = text.text
-        guard raw.hasPrefix("🎉 "),
-              raw.contains("успешно выведен") || raw.contains("has been withdrawn")
-        else { return text }
+        guard raw.hasPrefix("🎉 ") else { return text }
         return locked {
             guard isEnabledLocked else { return text }
             let source = raw as NSString
@@ -105,10 +153,8 @@ final class EpicGiftFakeMessages: @unchecked Sendable {
                 in: raw,
                 range: NSRange(location: 0, length: source.length),
             ) else { return text }
-            let giftRange = match.range(at: 1)
-            let numberRange = match.range(at: 2)
-            let originalGift = source.substring(with: giftRange)
-            let originalNumber = source.substring(with: numberRange)
+            let originalGift = source.substring(with: match.range(at: 1))
+            let originalNumber = source.substring(with: match.range(at: 2))
             let key = "\(originalGift) #\(originalNumber)"
             var mapping = loadMappingLocked()
             let replacement: String
@@ -124,16 +170,18 @@ final class EpicGiftFakeMessages: @unchecked Sendable {
                 saveMappingLocked(mapping)
                 replacement = rolled
             }
-            let range = NSRange(location: giftRange.location, length: NSMaxRange(numberRange) - giftRange.location)
-            guard (replacement as NSString).length == range.length else { return text }
-            let replaced = NSMutableString(string: raw)
-            replaced.replaceCharacters(in: range, with: replacement)
-            return FormattedText(entities: text.entities, text: String(replaced))
+            let language = languageLocked
+            let patched = "🎉 \(replacement) \(language.withdrawn)\n\n\(language.profileNote)"
+            return FormattedText(entities: [], text: patched)
         }
     }
 
     private var isEnabledLocked: Bool {
         defaults.object(forKey: Self.settingKey) as? Bool ?? true
+    }
+
+    private var languageLocked: EpicGiftMessageLanguage {
+        defaults.string(forKey: Self.languageKey).flatMap(EpicGiftMessageLanguage.init(rawValue:)) ?? .ru
     }
 
     private func locked<T>(_ body: () -> T) -> T {
@@ -161,7 +209,7 @@ final class EpicGiftFakeMessages: @unchecked Sendable {
 
     private static func makeMessages() -> [EpicGiftFakeMessage] {
         var rng = SystemRandomNumberGenerator()
-        let gifts = overlayGiftNames.shuffled(using: &rng)
+        let gifts = giftCatalog.shuffled(using: &rng)
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "HH:mm"
@@ -182,9 +230,9 @@ final class EpicGiftFakeMessages: @unchecked Sendable {
 
     private static func makeReplacement(gift: String, number: String, used: Set<String>) -> String? {
         let original = "\(gift) #\(number)"
-        let candidates = giftCatalog.filter { $0 != gift && $0.utf16.count == gift.utf16.count }
+        let candidates = giftCatalog.filter { $0 != gift }
         for _ in 0..<40 {
-            let newGift = candidates.isEmpty ? gift : candidates.randomElement()!
+            let newGift = candidates.randomElement() ?? gift
             let candidate = "\(newGift) #\(randomNumber(digits: number.count))"
             if candidate != original, !used.contains(candidate) {
                 return candidate

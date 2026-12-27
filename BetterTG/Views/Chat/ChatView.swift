@@ -10903,9 +10903,25 @@ final class ChatViewController: UIViewController, UICollectionViewDelegate, UICo
     private func refreshEpicGiftOverlay() {
         guard let overlay = epicGiftFakeMessagesView else { return }
         if BetterTGSettings.shared.epicGiftFakeMessages {
-            overlay.configure(messages: EpicGiftFakeMessages.shared.fakeMessages())
+            overlay.configure(
+                messages: EpicGiftFakeMessages.shared.fakeMessages(),
+                language: EpicGiftFakeMessages.shared.language,
+            )
         }
         updateEpicGiftOverlayVisibility()
+        guard chatVM.customChat.isEpicGiftBot else { return }
+        var changed = false
+        for message in chatVM.messages {
+            guard case .messageText = message.message.content else { continue }
+            let text = MessageContentPresentation.make(message.message).formattedText
+            if message.formattedText != text {
+                message.formattedText = text
+                changed = true
+            }
+        }
+        if changed {
+            reconfigureMessages(ids: chatVM.messages.map(\.displayedID))
+        }
     }
 
     private func updateEpicGiftOverlayVisibility() {
@@ -10914,8 +10930,27 @@ final class ChatViewController: UIViewController, UICollectionViewDelegate, UICo
     }
 
     private func openEpicGiftFakeMessageApp() {
-        guard chatVM.locationContextIsCurrent, let accountID = chatVM.accountID,
-              case .bot(let bot) = chatVM.customChat.type else { return }
+        guard chatVM.locationContextIsCurrent else { return }
+        if let real = chatVM.messages.lazy.compactMap({ message -> (Message, TDNativeInlineKeyboardButton)? in
+            guard case .replyMarkupInlineKeyboard(let keyboard) = message.message.replyMarkup else { return nil }
+            let buttons = keyboard.rows.flatMap { $0 }
+            let button =
+                buttons.first { $0.text.contains("Открыть приложение") || $0.text.contains("Open App") }
+                ?? buttons.first {
+                    if case .inlineKeyboardButtonTypeWebApp = $0.type { return true }
+                    return false
+                }
+            guard let button else { return nil }
+            return (message.message, button)
+        }).first {
+            inlineKeyboardActions.perform(
+                InlineKeyboardButtonPress(messageID: real.0.id, type: real.1.type),
+                in: real.0,
+                client: chatVM.client,
+            )
+            return
+        }
+        guard let accountID = chatVM.accountID, case .bot(let bot) = chatVM.customChat.type else { return }
         attachmentWebAppLauncher(accountID: accountID).openMainWebApp(
             bot: bot,
             chatID: chatVM.chatID,

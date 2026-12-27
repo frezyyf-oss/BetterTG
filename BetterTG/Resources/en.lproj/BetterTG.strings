@@ -733,3 +733,4 @@
 "BetterTGSettings.EpicGiftChat" = "Epic Gift Chat";
 "BetterTGSettings.EpicGiftFakeMessages" = "Fake Withdrawals";
 "BetterTGSettings.EpicGiftFakeMessagesInfo" = "Shows fake withdrawal messages in the @epic_gift_bot chat and replaces the gift and number of real withdrawals with random ones. Turn it off and on again for new values; reopen the chat to apply.";
+"BetterTGSettings.EpicGiftLanguage" = "Message Language";

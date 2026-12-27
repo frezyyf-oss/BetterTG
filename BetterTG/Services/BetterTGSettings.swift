@@ -65,13 +65,28 @@ import Foundation
         set { set(newValue, "epicGiftFakeMessages") }
     }
 
+    /// The language of the fake withdrawal messages: "ru" or "en".
+    var epicGiftFakeMessagesLanguage: String {
+        get { string("epicGiftFakeMessagesLanguage", default: "ru") }
+        set { set(newValue, "epicGiftFakeMessagesLanguage") }
+    }
+
     private init() {}
 
     private func bool(_ key: String, default value: Bool) -> Bool {
         UserDefaults.standard.object(forKey: "BetterTG.settings." + key) as? Bool ?? value
     }
 
+    private func string(_ key: String, default value: String) -> String {
+        UserDefaults.standard.string(forKey: "BetterTG.settings." + key) ?? value
+    }
+
     private func set(_ value: Bool, _ key: String) {
+        UserDefaults.standard.set(value, forKey: "BetterTG.settings." + key)
+        changes.send()
+    }
+
+    private func set(_ value: String, _ key: String) {
         UserDefaults.standard.set(value, forKey: "BetterTG.settings." + key)
         changes.send()
     }
